@@ -1,26 +1,1894 @@
-@import "tailwindcss";
-
+/* ==========================================================================
+   1. GLOBAL STYLES & VARIABLES
+   - Variabel warna, font, dan style dasar untuk semua halaman.
+   ========================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    /* Colors */
+    --dark-color: #2c3e50;
+    --dark-light-color: #34495e;
+    --primary-color: #3498db;
+    --primary-light-color: #5dace3;
+    --secondary-color: #95a5a6; /* Warna disesuaikan */
+    --bg-color: #ecf0f1;
+    --card-bg-color: #fff;
+    --secondary-color-glow: rgba(149, 165, 166, 0.2);
+    --font-color: #2d3436;
+    --border-color: #e3e6f0;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, #3498db, #5dace3);
+    --gradient-dark: linear-gradient(135deg, #2c3e50, #34495e);
+    --gradient-bg: linear-gradient(to bottom right, #f4f6f9, #dfe6e9);
+
+    /* Shadows */
+    --shadow-light: 0 6px 20px rgba(0, 0, 0, 0.08);
+    --shadow-medium: 0 12px 40px rgba(0, 0, 0, 0.15);
+
+    /* === Variabel Warna untuk HALAMAN PUBLIK (Simple) === */
+    --status-public-available-bg: #e8f6ef;
+    --status-public-available-border: #2ecc71;
+    --status-public-not-available-bg: #fdedec;
+    --status-public-not-available-border: #e74c3c;
+
+    /* === Variabel Warna untuk DASHBOARD ADMIN (Complex) === */
+    --status-admin-available: #2ecc71;        /* Hijau */
+    --status-admin-single-full: #f1c40f;      /* Kuning */
+    --status-admin-twin-private: #e67e22;     /* Oranye */
+    --status-admin-twin-shared: #ff7675;      /* Merah Muda */
+    --status-admin-twin-full: #c0392b;        /* Merah Tua */
+    --status-admin-triple-full: #a01818;      /* Merah Gelap */
+
+    /* === PERUBAHAN DIMULAI: Warna Latar Dibuat LEBIH Kontras & Pekat (Versi 2) === */
+    --status-admin-available-bg: #d4edda;     /* Hijau Muda Cerah */
+    --status-admin-single-full-bg: #fff3cd;   /* Kuning Muda Cerah */
+    --status-admin-twin-private-bg: #fce4cc;  /* Oranye Muda Cerah */
+    --status-admin-twin-shared-bg: #ffd1d7;    /* Pink Muda Cerah */
+    --status-admin-twin-full-bg: #f8d7da;      /* Merah Pudar Cerah */
+    --status-admin-triple-full-bg: #e7c3c3;
+
+    /* === PERUBAHAN SELESAI === */
+
+    /* Admin Dashboard Specific */
+    --sidebar-width: 280px;
+    --sidebar-collapsed-width: 88px; /* Disesuaikan agar ada padding */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Poppins', sans-serif;
+    line-height: 1.8;
+    background-color: white;
+    color: var(--font-color);
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+a {
+    text-decoration: none; /* hilangkan underline bawaan link */
+    outline: none;       /* hilangkan outline fokus */
+    color: var(--primary-color);
+    transition: color 0.3s ease;
+}
+
+a:focus,
+a:active {
+    outline: none;
+    box-shadow: none;
+}
+
+ul {
+    list-style: none;
+}
+
+h1, h2, h3 {
+    color: var(--dark-color);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+h1 {
+    font-size: 3.06rem;
+    letter-spacing: -1.5px;
+}
+
+/* ==========================================================================
+   2. REUSABLE COMPONENTS
+   - Header, Footer, Buttons, Modals, etc.
+   ========================================================================== */
+
+/* Header & Navigation */
+header {
+    background-color: var(--card-bg-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+    top: 0;
+    transition: background-color 0.4s ease-in-out, box-shadow 0.4s ease-in-out;
+}
+header.scrolled {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+header .container {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+}
+
+.main-nav {
+    margin-left: auto;
+}
+
+.logo-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--dark-color);
+    text-decoration: none;
+}
+.logo-header img {
+    height: 35px;
+}
+.main-nav .nav-links {
+    display: flex;
+    gap: 30px;
+}
+.nav-link {
+    font-weight: 500;
+    color: var(--dark-light-color);
+    position: relative;
+}
+.nav-link:hover {
+    color: var(--primary-color);
+}
+.nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    width: 0;
+    height: 2px;
+    background-color: var(--primary-color);
+    transition: width 0.3s ease;
+}
+.nav-link:hover::after {
+    width: 100%;
+}
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: var(--dark-color);
+}
+
+/* Footer */
+footer {
+    background-color: var(--dark-light-color);
+    color: white;
+    padding: 20px 0;
+    margin-top: auto;
+}
+footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+footer p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: white;
+}
+.social-media {
+    display: flex;
+    gap: 20px;
+}
+.social-media a {
+    color: white;
+    font-size: 1.5rem;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+.social-media a:hover {
+    color: var(--primary-color);
+    transform: translateY(-3px);
+}
+
+/* Buttons */
+.cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gradient-primary);
+    background-size: 200% auto;
+    color: var(--card-bg-color);
+    padding: 16px 35px;
+    border-radius: 12px;
+    font-weight: 600;
+    margin-top: 30px;
+    transition: all 0.4s ease;
+    font-size: 1.1rem;
+}
+.cta-button:hover {
+    transform: translateY(-5px);
+}
+@keyframes pulseShadow {
+    0% { box-shadow: 0 6px 15px rgba(0, 123, 255, 0.3); }
+    50% { box-shadow: 0 10px 25px rgba(0, 123, 255, 0.45); }
+    100% { box-shadow: 0 6px 15px rgba(0, 123, 255, 0.3); }
+}
+
+/* Animations */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* === KODE CSS UNTUK TOOLTIP KUSTOM (DIPERBAIKI & DISEMPURNAKAN) === */
+[data-tooltip] {
+  position: relative;
+  cursor: pointer;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+
+  position: absolute;
+  background-color: var(--dark-color);
+  color: var(--card-bg-color);
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+
+  /* DIHAPUS: Transisi dihapus dari state dasar
+     agar tooltip menghilang secara instan saat tidak di-hover.
+   */
+  /* transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out; */
+
+  opacity: 0;
+  visibility: hidden;
+  z-index: 99;
+  pointer-events: none; /* Tambahan: Pastikan tooltip tidak mengganggu kursor */
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+  visibility: visible;
+
+  /* DIPINDAHKAN & DIMODIFIKASI:
+     Transisi hanya diterapkan pada saat :hover.
+     Ini membuat animasi HANYA terjadi saat tooltip muncul (fade-in).
+     - Ditambahkan penundaan 0.1s agar tidak berkedip saat kursor lewat cepat.
+   */
+  transition: opacity 0.2s ease-in-out 0.1s;
+}
+
+
+/* ==========================================================================
+   3. PAGE-SPECIFIC: dashboard_user.html
+   ========================================================================== */
+#hero {
+    padding-top: 140px;
+    padding-bottom: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background-image: linear-gradient(rgba(44, 62, 80, 0.7), rgba(44, 62, 80, 0.7)), url(/img/wisma.jpg);
+    background-size: cover;
+    background-position: center;
+    color: white;
+    min-height: 100vh;
+    background-attachment: fixed;
+}
+
+/* --- TAMBAHKAN BAGIAN INI --- */
+.hero-text {
+  /* Memberikan margin bawah yang besar akan mendorong konten visual naik ke atas
+     saat berada di dalam container flexbox yang rata tengah */
+  margin-bottom: 70px; 
+  position: relative;
+  z-index: 2;
+}
+
+#hero h1 {
+    color: white;
+}
+#hero h1 span {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+#features {
+    text-align: center;
+    padding: 130px 0;
+    background-color: var(--card-bg-color);
+}
+#features h2 {
+    font-size: 2.8rem;
+    margin-bottom: 50px;
+}
+.section-subtitle {
+    margin: -40px auto 50px auto;
+    color: #7f8c8d;
+    font-size: 1.1rem;
+    white-space: nowrap;
+}
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+}
+.feature-card {
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: var(--shadow-light);
+    transition: all 0.4s ease;
+    border: 1px solid rgba(44, 62, 80, 0.1);
+}
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-medium);
+}
+.feature-icon {
+    background: var(--primary-color);
+    color: var(--card-bg-color);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 30px auto;
+    font-size: 2.5rem;
+    transition: all 0.4s ease;
+}
+.feature-card:hover .feature-icon {
+    background: var(--dark-color);
+    transform: scale(1.1) rotate(10deg);
+}
+.feature-card h3 {
+    font-size: 1.32rem;
+    margin-bottom: 10px;
+}
+#testimonials {
+    text-align: center;
+    padding: 130px 0;
+    color: var(--secondary-color);
+    background-color: rgba(44, 62, 80, 0.9);
+}
+#testimonials h2 {
+    color: white;
+    font-size: 2.8rem;
+    margin-bottom: 20px;
+}
+.testimonial-slider {
+    position: relative;
+}
+.testimonial-grid {
+    display: flex;
+    gap: 30px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding: 20px 10px;
+    margin-top: 50px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.testimonial-grid::-webkit-scrollbar {
+    display: none;
+}
+.testimonial-card {
+    flex: 0 0 350px;
+    scroll-snap-align: start;
+    background: var(--card-bg-color);
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    color: var(--dark-color);
+}
+.quote-icon {
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    font-size: 100px;
+    color: rgba(44, 62, 80, 0.08);
+    z-index: 1;
+}
+.testimonial-text {
+    font-style: italic;
+    margin-bottom: 20px;
+    z-index: 2;
+}
+.slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    background-color: white;
+    color: var(--dark-color);
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.slider-btn:hover {
+    background-color: var(--dark-color);
+    color: white;
+}
+#prev-slide {
+    left: -57px;
+}
+#next-slide {
+    right: -57px;
+}
+#contact {
+    padding: 120px 0;
+    background-color: var(--card-bg-color);
+}
+.contact-wrapper {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 170px;
+}
+.contact-logo-area, .contact-details-area {
+    background: none;
+    padding: 0;
+    box-shadow: none;
+    flex: 1;
+    min-width: 280px;
+}
+.contact-logo-area {
+    text-align: center;
+}
+.contact-details-area {
+    text-align: left;
+}
+.contact-details-area ul {
+    display: inline-block;
+    text-align: left;
+}
+.contact-logo img {
+    width: 150px;
+    height: auto;
+    margin-bottom: 10px;
+}
+.contact-logo h2 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+.contact-logo p {
+    color: #7f8c8d;
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+.contact-details-area h3 {
+    margin-bottom: 25px;
+    font-size: 2.5rem;
+}
+.contact-details-area li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+}
+.contact-details-area i {
+    color: var(--primary-color);
+    margin-right: 20px;
+    font-size: 2rem;
+    width: 30px;
+}
+
+/* ==========================================================================
+   4. PAGE-SPECIFIC: ketersediaan.html & Grid/Legend Rules
+   ========================================================================== */
+.ketersediaan-main {
+    padding-top: 100px;
+    padding-bottom: 40px;
+    flex-grow: 1;
+}
+.page-title {
+    font-size: 2.5rem;
+    color: var(--dark-color);
+    margin-bottom: 20px;
+    text-align: center;
+}
+.title-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px;
+    background-color: var(--card-bg-color);
+    padding: 15px 25px;
+    border-radius: 15px;
+    box-shadow: var(--shadow-light);
+}
+.date-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.date-controls input, .date-nav-btn {
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.9em;
+}
+.date-nav-btn:disabled {
+    background-color: var(--secondary-color);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+.date-nav-btn {
+    cursor: pointer;
+    background-color: var(--primary-color);
+    color: white;
+}
+.controls-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.export-controls {
+    display: flex;
+    gap: 10px;
+}
+.btn-export {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+.btn-export.pdf {
+    background-color: #e74c3c;
+}
+.btn-export.danger { background-color: #e74c3c; }
+.btn-export.warning { background-color: #f39c12; }
+.btn-export.primary { background-color: var(--primary-color); }
+.btn-export.excel { background-color: #27ae60; }
+.btn-export:disabled {
+    background-color: #95a5a6;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+.btn-export:not(:disabled):hover {
+    opacity: 0.85;
+}
+.grid-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--card-bg-color);
+    border-radius: 15px;
+    box-shadow: var(--shadow-light);
+    padding: 15px;
+    min-height: 200px;
+    position: relative;
+}
+.prompt-message {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    text-align: center;
+    color: var(--secondary-color);
+    font-size: 1.1rem;
+}
+#availability-grid {
+    display: grid;
+}
+.grid-header, .grid-cell, .grid-room-name {
+    padding: 10px 8px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    font-size: 0.8rem;
+    min-width: 50px;
+    white-space: nowrap;
+}
+.grid-header {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.grid-room-name {
+    text-align: left;
+    font-weight: 600;
+    background-color: #fff;
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    min-width: 200px;
+}
+.grid-group-header {
+    grid-column: 1 / -1;
+    padding: 12px 20px;
+    background-color: #f0f2f5;
+    color: var(--dark-light-color);
+    font-weight: 600;
+    font-size: 1rem;
+    text-align: left;
+    border-top: 2px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 49px;
+    left: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.loader {
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid var(--primary-color);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+}
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+.legend {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.color-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+/* --- 1. Aturan untuk Halaman Ketersediaan PUBLIK (Simple) --- */
+/* Target .grid-cell yang TIDAK berada di dalam #admin-dashboard-wrapper */
+.grid-cell {
+    min-height: 30px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.grid-cell.available {
+    background-color: var(--status-public-available-bg);
+    border: 1px solid var(--status-public-available-border);
+}
+.grid-cell.not-available {
+    background-color: var(--status-public-not-available-bg);
+    border-color: var(--status-public-not-available-border);
+}
+
+.legend .color-box.available {
+    background-color: var(--status-public-available-bg);
+    border: 1px solid var(--status-public-available-border);
+}
+.legend .color-box.not-available {
+    background-color: var(--status-public-not-available-bg);
+    border: 1px solid var(--status-public-not-available-border);
+}
+
+/* Interaktivitas Grid Cell (Berlaku untuk Publik & Admin) */
+.grid-cell.clickable {
+    cursor: pointer;
+}
+
+/* === PERUBAHAN DIMULAI: ATURAN BARU UNTUK GRID ADMIN === */
+
+/* ==========================================================================
+   ATURAN BARU: Grid "Spreadsheet" dengan Garis Berwarna Sesuai Legenda
+   ========================================================================== */
+
+/* --- 1. Aturan Dasar untuk Sel Grid di Halaman Admin --- */
+/* Mengatur agar setiap sel punya background putih dan border abu-abu tipis sebagai dasar */
+#admin-dashboard-wrapper .grid-cell {
+    background-color: #fff;
+    border: 1px solid var(--border-color); /* <-- Ini membuat garis grid abu-abu */
+    margin: 0; /* Menghilangkan jarak antar sel */
+    min-height: 30px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* --- 2. Aturan Warna Border & Latar Belakang Tipis untuk Setiap Status --- */
+/* Untuk setiap status, kita ubah warna border dan beri sedikit warna pada background */
+#admin-dashboard-wrapper .grid-cell.available {
+    background-color: var(--status-admin-available-bg);
+    border-color: var(--status-admin-available);
+}
+#admin-dashboard-wrapper .grid-cell.single-bed-full {
+    background-color: var(--status-admin-single-full-bg);
+    border-color: var(--status-admin-single-full);
+}
+#admin-dashboard-wrapper .grid-cell.twin-single-private {
+    background-color: #ffc39c;
+        border: 1px solid #ef5c00;
+}
+#admin-dashboard-wrapper .grid-cell.twin-shared-half {
+    background-color: rgb(255, 230, 233);
+    border: 1px solid var(--status-admin-twin-shared);
+}
+#admin-dashboard-wrapper .grid-cell.twin-full {
+    background-color: rgb(255, 174, 182);
+    border: 1px solid var(--status-admin-twin-full);
+}
+#admin-dashboard-wrapper .grid-cell.triple-full {
+    background-color: var(--status-admin-triple-full-bg);
+    border: 1px solid var(--status-admin-triple-full);
+}
+
+
+/* --- 3. Menyesuaikan Legenda Agar Sesuai dengan Tampilan Grid --- */
+/* Legenda sekarang juga akan menampilkan kotak dengan border berwarna dan background terang */
+#admin-dashboard-wrapper .legend .color-box.available {
+    background-color: var(--status-admin-available-bg);
+    border: 1px solid var(--status-admin-available);
+}
+#admin-dashboard-wrapper .legend .color-box.single-bed-full {
+    background-color: var(--status-admin-single-full-bg);
+    border: 1px solid var(--status-admin-single-full);
+}
+#admin-dashboard-wrapper .legend .color-box.twin-single-private {
+    background-color: #ffc39c;
+    border: 1px solid #ef5c00;
+}
+#admin-dashboard-wrapper .legend .color-box.twin-shared-half {
+    background-color: #ffe6e9;
+    border: 1px solid var(--status-admin-twin-shared);
+}
+#admin-dashboard-wrapper .legend .color-box.twin-full {
+    background-color: #ffaeb6;
+    border: 1px solid var(--status-admin-twin-full);
+}
+
+/* --- 4. Efek Interaktif untuk Sel yang Bisa Diklik (Tetap Sama) --- */
+#admin-dashboard-wrapper .grid-cell.clickable:hover {
+    transform: scale(1.15);
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    z-index: 10;
+}
+/* === PERUBAHAN SELESAI === */
+
+
+/* ==========================================================================
+   5. PAGE-SPECIFIC: login_admin.html
+   ========================================================================== */
+body.login-page,
+div[style*="--gradient-bg"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--gradient-bg);
+}
+div[style*="--gradient-bg"] main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    background-color: var(--card-bg-color);
+    padding: 50px 40px;
+    border-radius: 25px;
+    box-shadow: var(--shadow-light);
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    z-index: 1;
+}
+.login-container:hover {
+    box-shadow: var(--shadow-medium);
+}
+.login-logo {
+    margin-bottom: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.login-logo img {
+    width: 100px;
+    height: auto;
+    margin-bottom: 10px;
+}
+.login-logo h2 {
+    font-size: 2rem;
+    color: var(--dark-color);
+    font-weight: 700;
+    margin: 0;
+}
+.login-header {
+    margin-bottom: 35px;
+}
+
+.login-header p {
+    font-size: 1rem;
+    color: var(--dark-color);
+    font-weight: 600;
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+.login-form-group {
+    text-align: left;
+    margin-bottom: 25px;
+    position: relative;
+}
+.login-form-group .form-control-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.login-form-group .form-control-wrapper .form-icon {
+    position: absolute;
+    left: 18px;
+    color: var(--secondary-color);
+    font-size: 1rem;
+    transition: color 0.3s ease;
+    z-index: 2;
+    pointer-events: none;
+}
+.password-toggle-icon {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    z-index: 3;
+    cursor: pointer;
+    color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.login-form-group .form-control {
+    padding-left: 50px !important;
+    background-color: #f8f9fa;
+    border-width: 2px;
+    border-color: #dfe6e9;
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.login-form-group .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.1);
+    background-color: #fff;
+}
+.login-form-group .form-control:focus + .form-icon,
+.login-form-group .form-control-wrapper:focus-within .form-icon {
+    color: var(--primary-color);
+}
+.btn-login {
+    width: 100%;
+    background: var(--gradient-primary);
+    color: white;
+    padding: 18px 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.4s ease;
+}
+.btn-login:hover {
+    transform: translateY(-5px);
+}
+
+/* ==========================================================================
+   6. PAGE-SPECIFIC: dashboard_admin.html (DENGAN SIDEBAR ANIMASI)
+   ========================================================================== */
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f4f6f9;
+}
+.main-sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    background: var(--dark-color);
+    color: white;
+    padding: 20px 15px;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+    transition: width 0.4s ease-in-out;
+    overflow: hidden;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    flex-shrink: 0;
+}
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0 5px 20px 5px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-header img {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    transition: transform 0.3s ease-in-out;
+}
+.sidebar-header a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+.sidebar-header .logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    align-items: flex-start;
+    transform: translate(-7px, 0.95px);
+}
+.logo-text-main {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+}
+.logo-text-sub {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--secondary-color);
+    white-space: nowrap;
+}
+.nav-sidebar {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.main-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 15px;
+    color: #bdc3c7;
+    text-decoration: none;
+    white-space: nowrap;
+    margin: 4px 0;
+    position: relative;
+    border-radius: 8px;
+    transition: color 0.3s ease, background-color 0.3s ease;
+}
+.main-sidebar .nav-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: var(--primary-color);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    border-radius: 4px 0 0 4px;
+}
+.main-sidebar .nav-link:hover,
+.nav-item.active > .nav-link {
+    background-color: #3a4b5d;
+    color: white;
+}
+.main-sidebar .nav-link:hover::before,
+.nav-item.active > .nav-link::before {
+    transform: scaleY(1);
+}
+.main-sidebar .nav-link:hover .nav-icon,
+.nav-item.active > .nav-link .nav-icon {
+    color: var(--primary-color);
+}
+.nav-icon {
+    font-size: 1.2rem;
+    min-width: 25px;
+    text-align: center;
+    transition: color 0.3s ease;
+}
+.nav-link p {
+    margin: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.content-area {
+    flex-grow: 1;
+    margin-left: var(--sidebar-width);
+    transition: margin-left 0.4s ease-in-out;
+    display: flex;
+    flex-direction: column; /* Perbaikan di sini */
+    height: 100vh;
+    overflow-y: auto;
+}
+.content-header {
+    background: var(--card-bg-color);
+    border-bottom: 1px solid #dfe6e9;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+.content-header h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--dark-color);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.hamburger-btn {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: var(--dark-color);
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+.hamburger-btn:hover {
+    color: var(--primary-color);
+}
+.content-section {
+    padding: 30px;
+    flex: 1;
+}
+.sidebar-collapsed .main-sidebar {
+    width: var(--sidebar-collapsed-width);
+}
+.sidebar-collapsed .content-area {
+    margin-left: var(--sidebar-collapsed-width);
+}
+.sidebar-collapsed .sidebar-header img {
+    transform: scale(0.85);
+}
+.sidebar-collapsed .logo-text,
+.sidebar-collapsed .nav-link p {
+    opacity: 0;
+    transform: translateX(-15px);
+    pointer-events: none;
+}
+.management-card {
+    background: var(--card-bg-color);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    border: 1px solid var(--border-color);
+}
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.card-header-flex h4 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: var(--dark-color);
+}
+.btn {
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-primary {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+.btn-primary:hover {
+    opacity: 0.85;
+}
+.btn-danger { background-color: #e74c3c; color: #fff; }
+.btn-warning { background-color: #f39c12; color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+.table-responsive {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #bdc3c7 #f5f5f5;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+.table th, .table td {
+    padding: 12px 15px;
+    vertical-align: middle;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+.table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--dark-light-color);
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+.table tr:last-child td {
+    border-bottom: none;
+}
+.table tr:hover {
+    background-color: #f5f5f5;
+}
+
+/* ==========================================================================
+   PERBAIKAN FINAL UNTUK MODAL DASHBOARD ADMIN (V2 - DENGAN SCROLL)
+   ========================================================================== */
+.modal {
+  position: fixed;
+  z-index: 1050;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal.show {
+  visibility: visible;
+  opacity: 1;
+}
+.modal-content {
+  background-color: #fefefe;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: 100%;
+  max-width: 550px;
+  animation: slide-down 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-content.large {
+  max-width: 950px;
+}
+@keyframes slide-down {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-header {
+  padding: 20px 30px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.modal-header h4 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--dark-color);
+}
+.close-button {
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--dark-light-color);
+}
+.close-button:hover {
+  opacity: 0.75;
+}
+.modal-content form {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+}
+.modal-body {
+  padding: 30px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+.modal-footer {
+  padding: 20px 30px;
+  border-top: 1px solid var(--border-color);
+  background-color: #f8f9fa;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    height: 48px;
+    font-size: 1rem;
+    color: var(--font-color);
+}
+.form-control:focus {
+    border-color: var(--secondary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--secondary-color-glow);
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 25px;
+}
+.form-column {
+    display: flex;
+    flex-direction: column;
+}
+.form-group-inline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 15px;
+}
+.btn-secondary {
+    background-color: #ecf0f1;
+    color: var(--dark-light-color);
+    border: 1px solid #bdc3c7;
+}
+.btn-secondary:hover {
+    opacity: 0.85;
+}
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.main-footer {
+    background: var(--card-bg-color);
+    border-top: 1px solid #dfe6e9;
+    color: #888;
+    padding: 15px 30px;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   PERBAIKAN & TAMBAHAN DASHBOARD ADMIN (BARU)
+   ========================================================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+}
+.stat-card {
+    background-color: var(--card-bg-color);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: var(--shadow-light);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-medium);
+}
+.stat-card-icon {
+    font-size: 2.2rem;
+    padding: 18px;
+    border-radius: 50%;
+    width: 60px; /* Perbaikan di sini */
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+.stat-card-icon.bg-blue { background-color: #3498db; }
+.stat-card-icon.bg-green { background-color: #2ecc71; }
+.stat-card-icon.bg-orange { background-color: #f39c12; }
+.stat-card-icon.bg-red { background-color: #e74c3c; }
+.stat-card-icon.bg-purple { background-color: #8e44ad; }
+.stat-card-icon.bg-teal { background-color: #1abc9c; }
+.stat-card-icon.bg-grey { background-color: #95a5a6; }
+.stat-card-icon.bg-darkblue { background-color: #2c3e50; }
+.stat-card-icon.bg-darkred { background-color: #a01818; } /* Contoh: Merah yang lebih gelap */
+.stat-card-info h4 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--dark-color);
+}
+.stat-card-info p {
+    margin: 0;
+    color: var(--secondary-color);
+    font-size: 0.73rem;
+}
+.table tbody td {
+    color: #555;
+    font-size: 0.85rem;
+}
+.table td .btn {
+    transition: opacity 0.3s ease;
+}
+.table td .btn:hover {
+    opacity: 0.85;
+}
+.status-badge {
+ padding: 5px 12px;
+ border-radius: 15px;
+ color: white;
+ font-weight: 600;
+ font-size: 0.85em;
+ text-align: center;
+ display: inline-block;
+ white-space: nowrap;
+}
+.status-badge.available {
+ background-color: var(--status-public-available-border);
+}
+.status-badge.not-available {
+  background-color: var(--status-public-not-available-border);
+}
+.table .btn-sm {
+    width: 35px;
+    height: 35px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+.table .btn-sm .fa-edit, .table .btn-sm .fa-trash {
+    margin-right: 0 !important;
+}
+.table td .btn + .btn,
+.table td .btn-export + .btn-export {
+    margin-left: 8px;
+}
+
+/* ==========================================================================
+   7. RESPONSIVE STYLES
+   ========================================================================== */
+@media (max-width: 1200px) {
+    #prev-slide { left: 10px; }
+    #next-slide { right: 10px; }
+}
+@media (max-width: 992px) {
+    .title-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .controls-wrapper {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+@media (max-width: 768px) {
+    .nav-links {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .main-nav {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background-color: var(--card-bg-color);
+        position: absolute;
+        top: 75px;
+        left: 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 20px;
+        text-align: center;
+    }
+    .main-nav.active {
+        display: flex;
+    }
+    .hamburger {
+        display: block;
+    }
+    .testimonial-card {
+        flex: 0 0 90%;
+    }
+    footer .container {
+        justify-content: center;
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+@media (max-width: 480px) {
+    .login-container {
+        padding: 30px 20px;
+    }
+}
+
+/* ==========================================================================
+   PERBAIKAN FINAL UNTUK TABEL DASHBOARD
+   ========================================================================== */
+.table-responsive::-webkit-scrollbar {
+    height: 10px;
+    background-color: #f5f5f5;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background-color: #bdc3c7;
+    border: 2px solid #f5f5f5;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background-color: #95a5a6;
+}
+.table-responsive::-webkit-scrollbar-track {
+    border-radius: 10px;
+    background-color: #f5f5f5;
+}
+
+/* ==========================================================================
+   8. PERBAIKAN TATA LETAK DROPDOWN FORM (STYLING BARU)
+   ========================================================================== */
+.select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.select-wrapper select.form-control {
+    /* Hapus tampilan bawaan browser */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+
+    /* Beri ruang untuk panah baru. 40px dari kode Anda sudah bagus. */
+    padding-right: 40px;
+
+    /* Tambahan: Ubah kursor agar terlihat bisa diklik */
+    cursor: pointer;
+}
+
+.select-wrapper::after {
+    /* Ganti dari border-triangle menjadi karakter '▼' */
+    content: '▼';
+    font-size: 12px;
+    color: #555; /* Warna panah */
+
+    position: absolute;
+    top: 50%;
+    right: 15px; /* Sesuaikan dengan padding-right di atas */
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    /* Transisi untuk animasi berputar */
+    transition: transform 0.2s ease;
+}
+
+/* Menggunakan :focus-within pada wrapper untuk memutar panah saat select di dalamnya fokus */
+.select-wrapper:focus-within::after {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+
+/* ==========================================================================
+   9. HYBRID ATTACHMENT PREVIEW STYLES
+   ========================================================================== */
+.attachment-container {
+  position: relative;
+  display: inline-block;
+}
+.attachment-link {
+  color: var(--primary-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.attachment-link:hover {
+  color: var(--primary-light-color);
+}
+.attachment-preview {
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: auto;
+  border: 3px solid white;
+  border-radius: 8px;
+  box-shadow: var(--shadow-medium); /* Perbaikan di sini */
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 1100;
+  pointer-events: none;
+}
+.attachment-container:hover .attachment-preview {
+  visibility: visible;
+  opacity: 1;
+}
+.image-preview-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1200;
+  cursor: pointer;
+}
+.image-preview-modal img {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  cursor: default;
+}
+.image-preview-modal .close-button {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 2.5rem;
+  color: white;
+  background: none;
+  border: none;
+  cursor: pointer;
+  line-height: 1;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+.image-preview-modal .close-button:hover {
+  opacity: 0.7;
+}
+.image-preview-modal .download-button {
+  position: absolute;
+  top: 20px;
+  right: 85px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 50px;
+  width: auto;
+  height: auto;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  opacity: 1;
+  transition: opacity 0.3s ease, background-color 0.3s ease;
+}
+.image-preview-modal .download-button:hover {
+  opacity: 0.7;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   10. CUSTOM FILE INPUT STYLES
+   ========================================================================== */
+.file-input-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.file-input-display {
+  flex-grow: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  height: 48px;
+  background-color: #f8f9fa;
+  color: #555;
+  overflow: hidden;
+}
+.file-input-display span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.remove-file-btn {
+  background: none;
+  border: none;
+  color: #e74c3c;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 5px;
+  margin-left: 10px;
+  font-weight: bold;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+.remove-file-btn:hover {
+  opacity: 1;
+}
+.file-input-trigger {
+  flex-shrink: 0;
+  margin: 0;
+  height: 48px;
+}
+
+/* ==========================================================================
+   11. FILE ATTACHMENT INFO (MODAL FORM)
+   ========================================================================== */
+.file-attachment-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  background-color: #f8f9fa;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  height: 48px;
+  font-size: 0.9em;
+  color: var(--font-color);
+}
+.file-attachment-info span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 10px;
+}
+.btn-remove-file {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--dark-light-color);
+  padding: 0;
+  font-size: 1.2em;
+  transition: opacity 0.3s ease;
+}
+.btn-remove-file:hover {
+  opacity: 0.75;
+}
+
+/* ==========================================================================
+   12. PDF PREVIEW STYLES
+   ========================================================================== */
+.attachment-preview.icon-preview {
+  width: auto;
+  height: auto;
+  padding: 20px;
+  background-color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 4rem;
+  color: #e74c3c;
+}
+.pdf-preview-content {
+  width: 90vw;
+  height: 90vh;
+  background-color: #525659;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: default;
+}
+.pdf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: #3d4043;
+  color: white; /* Perbaikan di sini */
+  flex-shrink: 0;
+}
+.pdf-header span {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 20px;
+}
+.pdf-header .close-button,
+.pdf-header .download-button {
+  position: static;
+  opacity: 1;
+}
+.pdf-header .download-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.pdf-header .close-button:hover {
+  color: white;
+}
+.pdf-header > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.pdf-preview-content embed {
+  flex-grow: 1;
+  border: none;
+}
+
+/* ==========================================================================
+   13. CLEANUP & FINAL OVERRIDES
+   ========================================================================== */
+@media (min-width: 1300px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.main-sidebar .nav-link::after {
+    display: none;
+}
+.main-sidebar {
+    border-bottom: none !important;
+}
+
+/* ==========================================================================
+   14. CUSTOM CONFIRMATION MODAL STYLES (BARU)
+   ========================================================================== */
+
+.custom-modal-backdrop {
+  position: fixed;
+  z-index: 1050; /* Pastikan di atas elemen lain, tapi bisa di bawah modal react-select jika perlu */
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Latar belakang semi-transparan */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  visibility: visible; /* Awalnya visible, dikontrol oleh parent */
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+/* Animasi fade-in sederhana */
+@keyframes customFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes customSlideDown {
+ from { transform: translateY(-30px); opacity: 0; }
+ to { transform: translateY(0); opacity: 1; }
+}
+
+
+.custom-modal-content {
+  background-color: #fefefe;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: 100%;
+  max-width: 450px; /* Lebar modal konfirmasi/alert */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: customSlideDown 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.custom-modal-header {
+  padding: 20px 30px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.custom-modal-header h4 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--dark-color);
+}
+
+.custom-modal-body {
+  padding: 30px;
+  font-size: 1rem;
+  color: var(--font-color);
+  line-height: 1.6;
+}
+.custom-modal-body p {
+    margin: 0; /* Hapus margin default paragraf */
+}
+
+
+.custom-modal-footer {
+  padding: 20px 30px;
+  border-top: 1px solid var(--border-color);
+  background-color: #f8f9fa;
+  display: flex;
+  justify-content: flex-end; /* Tombol rata kanan */
+  gap: 10px;
+}
+
+/* Tombol close di header (sama seperti modal sebelumnya) */
+.custom-modal-header .close-button {
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--dark-light-color);
+}
+.custom-modal-header .close-button:hover {
+  opacity: 0.75;
 }
